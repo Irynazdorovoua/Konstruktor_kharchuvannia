@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Розквітай · Гнучкий харчовий конструктор — День 18</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F9EFF0; --ink:#3D2733; --ink-soft:#7A6270;
+    --rose:#B4566C; --rose-soft:#E7C3CC;
+    --sage:#7C9082; --gold:#C9A227; --wheat:#C9A45C; --blue:#7A87A8;
+    --card:#FFFFFF; --radius:22px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Manrope',system-ui,sans-serif;background:var(--bg);color:var(--ink);
+    min-height:100vh;display:flex;justify-content:center;line-height:1.55}
+  .app{width:100%;max-width:460px;padding:22px 16px 44px;display:flex;flex-direction:column;min-height:100vh}
+  .eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--rose);font-weight:700;text-align:center}
+  h1{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:28px;text-align:center;margin:6px 0 4px;line-height:1.15}
+  .sub{text-align:center;color:var(--ink-soft);font-size:13.5px;max-width:340px;margin:0 auto}
+  .flower-wrap{display:flex;justify-content:center;margin:12px 0 2px}
+  .petal{fill:var(--rose)}.core{fill:var(--gold)}
+  .screen{display:none;flex-direction:column;flex:1}
+  .screen.active{display:flex;animation:fadeUp .4s ease}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){.screen.active{animation:none}}
+  .card{background:var(--card);border-radius:var(--radius);padding:19px 17px;box-shadow:0 10px 30px rgba(61,39,51,.07);margin-top:13px}
+  .sec-title{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;margin-bottom:9px;color:var(--rose)}
+  .pr{display:flex;gap:9px;font-size:13.3px;margin-bottom:8px;align-items:flex-start}
+  .pr .n{flex:0 0 20px;height:20px;border-radius:50%;background:var(--rose);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .legend-row{display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:7px;flex-wrap:wrap}
+  .badge{color:var(--rose);font-weight:800;font-size:12px}
+  .sdot{display:inline-block;width:10px;height:10px;border-radius:50%}
+  .frame{background:var(--rose);color:#fff;border-radius:18px;padding:14px 16px;margin-top:13px;font-size:12.8px}
+  .frame b{display:block;letter-spacing:.06em;margin-bottom:4px;font-size:12.3px}
+  .btn{margin-top:14px;width:100%;padding:15px;border:none;border-radius:16px;background:var(--ink);color:#fff;
+    font-family:'Manrope';font-size:15.5px;font-weight:600;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--ink-soft);font-weight:500;padding:9px;margin-top:5px}
+  .btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .tabs{display:flex;gap:6px;margin-top:13px}
+  .tab{flex:1;border:1.5px solid #F0E2E6;border-radius:12px;padding:9px 2px;font-family:'Manrope';
+    font-weight:700;font-size:11.5px;cursor:pointer;background:#fff;color:var(--ink-soft);text-align:center}
+  .tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .tab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .filters{margin-top:11px;background:#fff;border-radius:16px;padding:12px 13px;box-shadow:0 6px 18px rgba(61,39,51,.05)}
+  .f-label{font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;font-weight:700;color:var(--ink-soft);margin-bottom:6px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+  .chip{border:1.5px solid #F0E2E6;border-radius:20px;padding:6px 11px;font-family:'Manrope';font-weight:600;
+    font-size:11.5px;cursor:pointer;background:#fff;color:var(--ink-soft);display:flex;align-items:center;gap:5px}
+  .chip.on{color:#fff}
+  .chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .dish{background:#fff;border-radius:16px;padding:13px 14px;margin-top:9px;box-shadow:0 6px 18px rgba(61,39,51,.05)}
+  .dish-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+  .dish-name{font-weight:700;font-size:13.8px;line-height:1.35}
+  .dish-desc{font-size:12px;color:var(--ink-soft);margin-top:3px}
+  .dish-meta{display:flex;align-items:center;gap:8px;margin-top:8px;justify-content:space-between}
+  .dish-badges{font-size:11px;font-weight:800;color:var(--rose)}
+  .dish-dots{display:flex;gap:4px}
+  .addbtn{border:1.5px solid var(--rose-soft);background:#fff;color:var(--rose);border-radius:11px;
+    padding:6px 11px;font-family:'Manrope';font-weight:700;font-size:11px;cursor:pointer;white-space:nowrap}
+  .addbtn.in{background:var(--rose);color:#fff;border-color:var(--rose)}
+  .addbtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .empty{font-size:12.5px;color:var(--ink-soft);text-align:center;padding:18px 10px;background:#fff;border-radius:16px;margin-top:9px}
+  .myday{position:sticky;bottom:10px;margin-top:16px;background:var(--ink);color:#fff;border-radius:18px;
+    padding:13px 15px;box-shadow:0 12px 30px rgba(61,39,51,.3)}
+  .myday-title{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;opacity:.85;display:flex;justify-content:space-between}
+  .myday-title button{background:none;border:none;color:#fff;opacity:.7;font-family:'Manrope';font-size:10.5px;cursor:pointer;text-decoration:underline}
+  .slot{font-size:12px;margin-top:5px;display:flex;gap:7px}
+  .slot b{flex:0 0 74px;font-weight:700;opacity:.75}
+  .slot span{opacity:.95}
+  .myday-hint{font-size:11px;opacity:.75;margin-top:8px;border-top:1px solid rgba(255,255,255,.18);padding-top:7px}
+  .footer-note{margin-top:18px;font-size:11.5px;color:var(--ink-soft);text-align:center;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ЕКРАН 1: ПРАВИЛА -->
+  <section class="screen active" id="s-intro">
+    <div class="eyebrow">Розквітай · День 18 · Зібрано під тебе</div>
+    <h1>Гнучкий харчовий конструктор</h1>
+    <p class="sub">36 страв · фільтри за фазою і дефіцитами · збери свій день</p>
+    <div class="flower-wrap">
+      <svg width="86" height="86" viewBox="0 0 120 120" aria-hidden="true"><g id="pf"></g><circle class="core" cx="60" cy="60" r="11"/></svg>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">П'ЯТЬ ПРИНЦИПІВ (усі — знайомі)</div>
+      <div class="pr"><span class="n">1</span><span>Здорова тарілка: ½ овочі · ¼ білок · ¼ складні вуглеводи + жир (Д6)</span></div>
+      <div class="pr"><span class="n">2</span><span>«Щодня / Іноді / Для задоволення» — ролі, а не заборони (Д6)</span></div>
+      <div class="pr"><span class="n">3</span><span>Фази або власний ритм: «весна-літо» — свіже, «осінь-зима» — тепле (Д9)</span></div>
+      <div class="pr"><span class="n">4</span><span>Вода ~30 мл × кг — зі знайомим застереженням (Д1)</span></div>
+      <div class="pr" style="margin-bottom:0"><span class="n">5</span><span><b>Жодних заборон.</b> Це конструктор, а не клітка.</span></div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">ЛЕГЕНДА ПОЗНАЧОК</div>
+      <div class="legend-row"><span class="badge">★Fe</span> — джерело заліза <span style="color:var(--ink-soft)">· твій фільтр, якщо в портреті втома/залізо</span></div>
+      <div class="legend-row"><span class="badge">★Mg</span> — магній <span style="color:var(--ink-soft)">· якщо тяга до солодкого / дратівливість</span></div>
+      <div class="legend-row"><span class="badge">★Б</span> — білковий якір <span style="color:var(--ink-soft)">· якщо постійний голод</span></div>
+      <div class="legend-row" style="margin-top:6px"><span class="sdot" style="background:var(--sage)"></span> весна <span class="sdot" style="background:var(--gold)"></span> літо <span class="sdot" style="background:var(--wheat)"></span> осінь <span class="sdot" style="background:var(--blue)"></span> зима</div>
+      <div style="font-size:11.5px;color:var(--ink-soft);margin-top:5px">Немає крапки = страва пасує будь-якій фазі. Крапка — підказка, не обмеження.</div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">ЯК КОРИСТУВАТИСЯ (3 хвилини)</div>
+      <div class="pr"><span class="n">1</span><span>Поклади поруч «Портрет дефіцитів» (Д7) — і ввімкни свій фільтр ★</span></div>
+      <div class="pr"><span class="n">2</span><span>Обери фазу (Д9) — або лиши «Всі», якщо йдеш без циклу</span></div>
+      <div class="pr" style="margin-bottom:0"><span class="n">3</span><span>Гортай розділи і тисни «+ у день» — внизу збереться твій день</span></div>
+    </div>
+
+    <div class="frame">
+      <b>ГОЛОВНЕ ПРАВИЛО</b>
+      Це не дієта. Хочеться піци — з'їж піцу, без провини: у неї своя роль (Д6). Конструктор — опора, а не наглядач. План пропонує — тіло вирішує.
+    </div>
+
+    <button class="btn" onclick="go('s-build')">Відкрити конструктор →</button>
+  </section>
+
+  <!-- ЕКРАН 2: КОНСТРУКТОР -->
+  <section class="screen" id="s-build">
+    <div class="eyebrow">Розквітай · День 18</div>
+    <h1 style="font-size:24px">Збери свій день</h1>
+
+    <div class="tabs" id="tabs"></div>
+
+    <div class="filters">
+      <div class="f-label">Фаза циклу (Д9) · без циклу — лиши «Всі»</div>
+      <div class="chips" id="phaseChips"></div>
+      <div class="f-label">Мої дефіцити (з портрета Д7)</div>
+      <div class="chips" id="defChips" style="margin-bottom:0"></div>
+    </div>
+
+    <div id="dishList"></div>
+
+    <div class="myday" id="myday">
+      <div class="myday-title"><span>МІЙ ДЕНЬ</span><button onclick="clearDay()">очистити</button></div>
+      <div class="slot"><b>Сніданок:</b><span id="slot-b">—</span></div>
+      <div class="slot"><b>Обід:</b><span id="slot-l">—</span></div>
+      <div class="slot"><b>Вечеря:</b><span id="slot-d">—</span></div>
+      <div class="slot"><b>Перекус:</b><span id="slot-s">—</span></div>
+      <div class="myday-hint" id="dayHint">Тисни «+ у день» біля страви — і день збереться тут.</div>
+    </div>
+
+    <button class="btn ghost" onclick="go('s-intro')">← до правил і легенди</button>
+    <p class="footer-note">«Розквітай» — освітня програма, не медична консультація.<br>Підозра на дефіцит підтверджується аналізом (Д7), добавки — тільки з лікарем.</p>
+  </section>
+
+</div>
+
+<script>
+/* ---------- ДАНІ: 36 страв (з PDF-конструктора) ---------- */
+/* seasons: В=весна, Л=літо, О=осінь, З=зима; badges: Fe, Mg, B */
+const DISHES = {
+ b:[
+  ["Вівсянка з бананом і горіхами","вівсяні пластівці на молоці/воді + банан + жменя горіхів",["Mg"],["О"]],
+  ["Омлет зі шпинатом і сиром","2–3 яйця + жменя шпинату + твердий сир, помідор поруч",["B"],[]],
+  ["Сирники з йогуртом і ягодами","кисломолочний сир + яйце + ложка борошна; йогурт і ягоди зверху",["B"],[]],
+  ["Гречана каша з яйцем","гречка + яйце некруто + шматочок масла",["Fe","Mg","B"],["З","О"]],
+  ["Тост з авокадо і яйцем","цільнозерновий хліб + ½ авокадо + яйце-пашот",["B"],["В","Л"]],
+  ["Грецький йогурт із льоном і ягодами","йогурт без цукру + 1 ст. л. насіння льону + ягоди",["B"],["В"]],
+  ["Вівсяні панкейки з бананом","вівсянка + банан + яйце — смажимо на сухій сковороді",["Mg"],["О"]],
+  ["Сир із зеленню та хлібцем","кисломолочний сир + кріп/цибулька + цільнозерновий хлібець",["B"],["Л"]],
+  ["Пшоняна каша з гарбузом","пшоно + гарбуз + трохи масла чи молока — тепло і ситно",[],["З"]],
+  ["Смузі «зелений старт»","шпинат + банан + йогурт + насіння льону",["Mg"],["В","Л"]],
+ ],
+ l:[
+  ["Борщ із квасолею","класичний борщ + квасоля + шматок хліба; сметана за бажанням",["Fe"],["З"]],
+  ["Гречка з тушкованою печінкою","куряча/яловича печінка + цибуля + гречка + свіжий салат",["Fe","B"],["З"]],
+  ["Запечена риба з картоплею","біла риба + картопля + овочі — все на одному деку",["B"],[]],
+  ["Куряче філе з булгуром","філе гриль/запечене + булгур + великий салат",["B"],[]],
+  ["Сочевичний суп-пюре","червона сочевиця + морква + цибуля; грінка поруч",["Fe","B"],["З","О"]],
+  ["Паста з індичкою та овочами","цільнозернова паста + індичка + кабачок/перець",["B"],["О"]],
+  ["Плов із куркою","рис + курка + морква + спеції; свіжі овочі поруч",[],[]],
+  ["Салат із тунцем, яйцем і квасолею","тунець + яйця + квасоля + листя + оливкова олія",["Fe","B"],["Л"]],
+  ["Тушкована яловичина з кашею","яловичина + овочі + будь-яка каша на гарнір",["Fe","B"],["З"]],
+  ["Овочеве рагу з нутом","сезонні овочі + нут + зелень; тепле або холодне",["Fe"],["В"]],
+ ],
+ d:[
+  ["Запечені овочі з бринзою","перець, кабачок, цибуля з духовки + бринза + зелень",[],["Л"]],
+  ["Риба на пару з броколі","будь-яка риба + броколі + лимон і олія",["B"],["В"]],
+  ["Омлет з овочами","яйця + що є в холодильнику: перець, помідор, зелень",["B"],[]],
+  ["Сир із зеленню + овочева тарілка","кисломолочний сир + нарізка: огірок, перець, морква",["B"],["Л"]],
+  ["Легкий курячий суп","бульйон + курка + овочі; вечеря-обійми",[],["З"]],
+  ["Тушкована капуста з індичкою","капуста + індичка + морква; тепло і ситно без важкості",["B"],["О"]],
+  ["Теплий салат із куркою","листя + тепла курка + печені овочі + насіння",["B"],[]],
+  ["Гарбузовий крем-суп із насінням","гарбуз + вершки/молоко + гарбузове насіння зверху",["Mg"],["О","З"]],
+ ],
+ s:[
+  ["Жменя горіхів + банан","20–30 г горіхів — і вечірня тяга тихішає",["Mg"],["О"]],
+  ["Йогурт без цукру","можна з ложкою ягід чи насіння",["B"],[]],
+  ["Яблуко з горіховою пастою","1 ч. л. пасти — смачно і тримає ситість",["Mg"],[]],
+  ["Хлібці з сиром","цільнозернові хлібці + кисломолочний або твердий сир",["B"],[]],
+  ["Темний шоколад + чай","2–3 квадратики від 70% — легально, особливо в «осінь»",["Mg"],["О"]],
+  ["Овочі з хумусом","морква/огірок/перець + 2 ст. л. хумусу",["Fe"],["В","Л"]],
+  ["Варене яйце + огірок","найшвидший білковий перекус у світі",["B"],[]],
+  ["Кефір із ягодами","склянка кефіру + жменя ягід — вечірній варіант",["B"],[]],
+ ],
+};
+
+const MEALS=[["b","Сніданки"],["l","Обіди"],["d","Вечері"],["s","Перекуси"]];
+const SEASONS=[["all","Всі",""],["В","🌱 Весна","#7C9082"],["Л","☀️ Літо","#C9A227"],["О","🍂 Осінь","#C9A45C"],["З","❄️ Зима","#7A87A8"]];
+const DEFS=[["all","Всі",""],["Fe","★Fe залізо","#B4566C"],["Mg","★Mg магній","#B4566C"],["B","★Б білок","#B4566C"]];
+const SC={"В":"#7C9082","Л":"#C9A227","О":"#C9A45C","З":"#7A87A8"};
+const BADGE_TXT={Fe:"★Fe",Mg:"★Mg",B:"★Б"};
+
+/* ---------- СТАН ---------- */
+let meal="b", phase="all", deff="all";
+let myDay={b:null,l:null,d:null,s:null};
+
+/* ---------- КВІТКА ---------- */
+(function(){
+  const g=document.getElementById("pf");
+  for(let i=0;i<7;i++){
+    const angle=i*(360/7)-90;
+    const p=document.createElementNS("http://www.w3.org/2000/svg","ellipse");
+    p.setAttribute("cx",60);p.setAttribute("cy",34);
+    p.setAttribute("rx",13);p.setAttribute("ry",25);
+    p.setAttribute("transform",`rotate(${angle+90} 60 60)`);
+    p.setAttribute("class","petal");
+    g.appendChild(p);
+  }
+})();
+
+/* ---------- НАВІГАЦІЯ ---------- */
+function go(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo({top:0});
+}
+
+/* ---------- ВКЛАДКИ І ФІЛЬТРИ ---------- */
+function renderTabs(){
+  const t=document.getElementById("tabs"); t.innerHTML="";
+  MEALS.forEach(([k,nm])=>{
+    const b=document.createElement("button");
+    b.className="tab"+(k===meal?" on":"");
+    b.textContent=nm;
+    b.onclick=()=>{meal=k;render();};
+    t.appendChild(b);
+  });
+}
+function renderChips(){
+  const pc=document.getElementById("phaseChips"); pc.innerHTML="";
+  SEASONS.forEach(([k,nm,col])=>{
+    const b=document.createElement("button");
+    b.className="chip"+(k===phase?" on":"");
+    if(k===phase){b.style.background=col||"var(--ink)";b.style.borderColor=col||"var(--ink)";}
+    b.textContent=nm;
+    b.onclick=()=>{phase=k;render();};
+    pc.appendChild(b);
+  });
+  const dc=document.getElementById("defChips"); dc.innerHTML="";
+  DEFS.forEach(([k,nm,col])=>{
+    const b=document.createElement("button");
+    b.className="chip"+(k===deff?" on":"");
+    if(k===deff){b.style.background=col||"var(--ink)";b.style.borderColor=col||"var(--ink)";}
+    b.textContent=nm;
+    b.onclick=()=>{deff=k;render();};
+    dc.appendChild(b);
+  });
+}
+
+/* ---------- СПИСОК СТРАВ ---------- */
+function filtered(){
+  return DISHES[meal].map((d,i)=>({d,i})).filter(({d})=>{
+    const badges=d[2], seasons=d[3];
+    const okP = phase==="all" || seasons.length===0 || seasons.includes(phase);
+    const okD = deff==="all" || badges.includes(deff);
+    return okP && okD;
+  });
+}
+function renderList(){
+  const list=document.getElementById("dishList"); list.innerHTML="";
+  const items=filtered();
+  if(items.length===0){
+    list.innerHTML=`<div class="empty">З таким поєднанням фільтрів страв немає 🌿<br>Зніми один фільтр — і пам'ятай: страви без крапки пасують будь-якій фазі.</div>`;
+    return;
+  }
+  items.forEach(({d,i})=>{
+    const name=d[0], desc=d[1], badges=d[2], seasons=d[3];
+    const inDay = myDay[meal]===i;
+    const card=document.createElement("div");
+    card.className="dish";
+    card.innerHTML=`
+      <div class="dish-top"><div>
+        <div class="dish-name">${name}</div>
+        <div class="dish-desc">${desc}</div>
+      </div></div>
+      <div class="dish-meta">
+        <span class="dish-badges">${badges.map(b=>BADGE_TXT[b]).join("  ")}</span>
+        <span style="display:flex;align-items:center;gap:10px">
+          <span class="dish-dots">${seasons.map(s=>`<span class="sdot" style="background:${SC[s]}"></span>`).join("")}</span>
+          <button class="addbtn${inDay?" in":""}">${inDay?"✓ у дні":"+ у день"}</button>
+        </span>
+      </div>`;
+    card.querySelector(".addbtn").onclick=()=>{
+      myDay[meal] = inDay ? null : i;
+      render();
+    };
+    list.appendChild(card);
+  });
+}
+
+/* ---------- МІЙ ДЕНЬ ---------- */
+function renderDay(){
+  const ids={b:"slot-b",l:"slot-l",d:"slot-d",s:"slot-s"};
+  let protCount=0, mainCount=0, allBadges=new Set();
+  Object.keys(ids).forEach(k=>{
+    const el=document.getElementById(ids[k]);
+    if(myDay[k]===null){ el.textContent="—"; }
+    else{
+      const dish=DISHES[k][myDay[k]];
+      el.textContent=dish[0];
+      dish[2].forEach(b=>allBadges.add(b));
+      if(k!=="s"){ mainCount++; if(dish[2].includes("B")) protCount++; }
+    }
+  });
+  const hint=document.getElementById("dayHint");
+  const picked=Object.values(myDay).filter(v=>v!==null).length;
+  if(picked===0){
+    hint.textContent="Тисни «+ у день» біля страви — і день збереться тут.";
+  } else if(picked<4){
+    hint.textContent=`Зібрано ${picked} із 4. ${mainCount>0 ? `Білок (★Б) — у ${protCount} із ${mainCount} основних прийомів.`:""}`;
+  } else {
+    let msg = protCount===3
+      ? "✓ Білок у кожному основному прийомі — день тримає ситість. "
+      : `Білок (★Б) — у ${protCount} із 3 основних прийомів. Голод удень? Спробуй додати ★Б. `;
+    msg += (allBadges.has("Fe")||allBadges.has("Mg")) ? `У дні є: ${[...allBadges].map(b=>BADGE_TXT[b]).join(" ")}.` : "";
+    msg += " І пам'ятай: план пропонує — тіло вирішує 💛";
+    hint.textContent=msg;
+  }
+}
+function clearDay(){ myDay={b:null,l:null,d:null,s:null}; render(); }
+
+function render(){ renderTabs(); renderChips(); renderList(); renderDay(); }
+render();
+</script>
+</body>
+</html>
